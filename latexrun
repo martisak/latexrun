@@ -1771,6 +1771,13 @@ class BibTeX(Task):
             self._input('file', path)
 
         if self.__is_biber():
+            # Biber's log does not name an aux file, so auxnames is
+            # empty and nothing above ties this task to the set of
+            # cited keys.  Biber reads those from the .bcf control
+            # file, so depend on it; otherwise keys that first appear
+            # in a later LaTeX pass (e.g. cited only from a glossary
+            # description) never trigger a re-run.
+            self._input('file', self.__latex_task.get_jobname() + '.bcf')
             outbase = os.path.join(cwd, outbase)
         outputs = [outbase + '.bbl', outbase + '.blg']
         return RunResult(outputs, {'outbase': outbase, 'status': status,
